@@ -12,19 +12,19 @@ let
   platforms = {
     x86_64-linux = {
       asset = "linux_amd64";
-      hash = "sha256-N+sM2RpnUjQHVDdXQ6phbCY82DZ85ZSr1C7pVeHsAJk=";
+      hash = "sha256-BKzn6uOn9O07NjbOCK619RRoZkdlAQBcgg773gZW8qE=";
     };
     aarch64-linux = {
       asset = "linux_arm64";
-      hash = "sha256-f1FIFIkN9KCViHlDrmBr4aivh4YGt70Fde/nVALNONw=";
+      hash = "sha256-9zl+xPC8XdSQYZSXM4wEsHcaWYFMh1vhBN733Dwm50E=";
     };
     x86_64-darwin = {
       asset = "darwin_amd64";
-      hash = "sha256-Sx3O+0YTtMAvM3TI/I1AgtQtiT9DA9qhbiTjfVi8y3g=";
+      hash = "sha256-HXci3DW7xzWzO6iKkM4uQSPCXRb1CD6lxp6wCcmhbCQ=";
     };
     aarch64-darwin = {
       asset = "darwin_arm64";
-      hash = "sha256-didL5e+LAW6A6gq/e29hKtx2qJ92E9Ln9+NVCvW54YY=";
+      hash = "sha256-zGTBDjFdFjBmcZqWLjKE2UbqfHlPCTzAbkdGTAVkKas=";
     };
   };
   platform =
