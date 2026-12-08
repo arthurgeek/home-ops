@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/golang:1.27-alpine@sha256:b8c9b82affbbb82a020bbcf998dad2ba9516944ac7e883524642a481a9505e9c AS build
+FROM public.ecr.aws/docker/library/golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS build
 WORKDIR /src
 ENV CGO_ENABLED=0
 COPY go.mod ./
