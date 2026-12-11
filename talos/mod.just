@@ -34,6 +34,51 @@ nodes:
 render:
     topf render --output ./rendered
 
+[doc('Save an etcd snapshot from the first control-plane node')]
+[group('talos')]
+[positional-arguments]
+etcd-snapshot path='':
+    node="$(yq --exit-status '[.nodes[] | select(.role == "control-plane")][0].ip' topf.yaml)"
+    cd {{ quote(invocation_directory()) }}
+    path="${1:-{{ justfile_dir() }}/.private/etcd/$(date -u +%Y%m%dT%H%M%SZ).snapshot}"
+    if [[ "$path" != /* ]]; then path="$PWD/$path"; fi
+    if [[ -e "$path" || -L "$path" ]]; then
+        printf 'Snapshot path already exists: %s\n' "$path" >&2
+        exit 1
+    fi
+    umask 077
+    destination="$(dirname -- "$path")"
+    mkdir -p -- "$destination"
+    staging="$(mktemp -d "$destination/.etcd-snapshot.XXXXXX")"
+    trap 'rm -f -- "$staging/snapshot"; rmdir -- "$staging"' EXIT
+    talosctl --nodes "$node" etcd snapshot "$staging/snapshot"
+    ln -- "$staging/snapshot" "$path"
+    printf 'Saved etcd snapshot to %s\n' "$path"
+
+[doc('Renew the Talos admin config using the existing secrets bundle')]
+[group('talos')]
+renew-talosconfig: require-secrets
+    tmp="$(mktemp ./talosconfig.XXXXXX)"
+    trap 'rm -f -- "$tmp"' EXIT
+    topf talosconfig > "$tmp"
+    mv -f -- "$tmp" talosconfig
+
+[doc('Renew the Kubernetes admin config using the existing secrets bundle')]
+[group('talos')]
+renew-kubeconfig: require-secrets
+    destination="{{ justfile_dir() }}/kubeconfig"
+    tmp="$(mktemp "$destination.XXXXXX")"
+    trap 'rm -f -- "$tmp"' EXIT
+    topf kubeconfig --validity 8760h > "$tmp"
+    mv -f -- "$tmp" "$destination"
+
+[private]
+require-secrets:
+    if [[ ! -f secrets.sops.yaml ]]; then
+        printf 'Restore talos/secrets.sops.yaml before generating admin credentials.\n' >&2
+        exit 1
+    fi
+
 [confirm("This will destroy your cluster and reset all nodes to maintenance mode — continue? [y/N]")]
 [doc('Reset all nodes back to maintenance mode (DESTRUCTIVE)')]
 [group('talos')]

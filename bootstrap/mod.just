@@ -9,12 +9,33 @@ kubernetes_dir := justfile_dir() + '/kubernetes'
 
 [doc('Bootstrap the Talos cluster')]
 [group('bootstrap')]
-talos: talos-secret talos-apply talos-talosconfig talos-kubeconfig
+talos: talos-secret talos-preflight talos-apply talos-talosconfig talos-kubeconfig
 
 [doc('Bootstrap apps into the Talos cluster')]
 [group('bootstrap')]
 apps: apps-ready apps-namespaces apps-secrets apps-crds apps-helm
     just log info "Cluster is bootstrapped — Flux will start syncing the Git repository"
+
+# topf can bootstrap the first controller when it is in maintenance mode.
+# If another controller already has etcd, the first controller must rejoin it.
+[private]
+[working-directory('../talos')]
+talos-preflight:
+    if ! first="$(topf nodes --nodes-filter '.*' --output yaml | yq -o=json '.' | jq -r '
+        [.[] | select(.node.role == "control-plane")] |
+        if length == 0 or any(.[]; .machinestatus.stage == null or .machinestatus.stage == "unknown") then
+            error("Controller state is unavailable")
+        elif .[0].machinestatus.stage == "maintenance" and any(.[1:][]; .machinestatus.stage != "maintenance") then
+            .[0].node.host
+        else empty end
+    ')"; then
+        just log fatal "Failed to query controller state"
+        exit 1
+    fi
+    if [[ -n "$first" ]]; then
+        just log fatal "Cannot bootstrap while another controller is outside maintenance mode" rejoin "just talos apply-node $first"
+        exit 1
+    fi
 
 # No sops call or existence guard is needed: the bundle is stored already
 # encrypted with the repo's age recipient, and existing bundles are left
@@ -29,21 +50,17 @@ talos-secret:
 [working-directory('../talos')]
 talos-apply:
     just log info "Applying talos config and bootstrapping" stage "{{ recipe_name() }}"
-    topf apply --auto-bootstrap --confirm=false
+    topf apply --nodes-filter '.*' --auto-bootstrap --confirm=false
 
 [private]
-[working-directory('../talos')]
 talos-talosconfig:
     just log info "Generating talosconfig" stage "{{ recipe_name() }}"
-    topf talosconfig > talosconfig
+    just talos renew-talosconfig
 
-# topf issues short-lived admin certs by default; 8760h keeps the
-# kubeconfig usable long-term.
 [private]
-[working-directory('../talos')]
 talos-kubeconfig:
     just log info "Fetching kubeconfig" stage "{{ recipe_name() }}"
-    topf kubeconfig --validity 8760h > "{{ justfile_dir() }}/kubeconfig"
+    just talos renew-kubeconfig
 
 [private]
 apps-crds:

@@ -335,6 +335,18 @@ You don't need to re-bootstrap the cluster to add new nodes. Follow these steps:
 
 The node should join the cluster automatically and workloads will be scheduled once they report as ready.
 
+### Backing up etcd and renewing admin credentials
+
+```sh
+just talos etcd-snapshot
+just talos renew-talosconfig
+just talos renew-kubeconfig
+```
+
+Snapshots default to `.private/etcd/`. Pass a file path to save one elsewhere. Store snapshots securely because they contain Kubernetes Secrets. Keep the matching `talos/secrets.sops.yaml` for recovery and back up persistent volume data separately. See the [Talos disaster recovery guide](https://docs.siderolabs.com/talos/v1.14/build-and-extend-talos/cluster-operations-and-maintenance/disaster-recovery) for restore instructions.
+
+The renewal recipes use the existing secrets bundle and work even when the old credentials have expired. If the first controller was reset while the others are still running, rejoin it with `just talos apply-node <node>`.
+
 ## 🤖 Renovate
 
 [Renovate](https://www.mend.io/renovate) is a tool that automates dependency management. It is designed to scan your repository around the clock and open PRs for out-of-date dependencies it finds. Common dependencies it can discover are Helm charts, container images, GitHub Actions and more! In most cases merging a PR will cause Flux to apply the update to your cluster.
