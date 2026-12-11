@@ -8,6 +8,10 @@ spec:
     kind: OCIRepository
     name: cilium
   interval: 1h
+  upgrade:
+    # The bootstrap Helm release also owns mount-cgroup, so server-side apply
+    # leaves a partial init container when this chart removes it.
+    serverSideApply: disabled
   values:
     autoDirectNodeRoutes: true
     bpf:
