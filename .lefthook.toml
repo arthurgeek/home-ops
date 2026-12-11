@@ -31,6 +31,10 @@ stage_fixed = true
 glob = [".github/workflows/*.yaml", ".github/actions/**/action.yaml"]
 run = "zizmor --offline {staged_files}"
 
+[pre-commit.commands.check-sops]
+glob = ["*.sops.yaml", "*.sops.yml"]
+run = "bash scripts/check-sops.sh"
+
 [pre-commit.commands.kube-validate]
 glob = ["kubernetes/*", "kubernetes/**/*"]
 run = "just kube validate"
