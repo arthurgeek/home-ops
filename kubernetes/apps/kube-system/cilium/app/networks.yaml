@@ -13,6 +13,7 @@ spec:
     - cidr: "10.10.5.230/32" # Jellyfin
     - cidr: "10.10.5.231/32" # go2rtc
     - cidr: "10.10.5.232/32" # Plex
+    - cidr: "10.10.5.233/32" # Wyoming Whisper
 ---
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy

@@ -1,0 +1,15 @@
+---
+# Shared directly by both pods so the allocation survives either pod restarting.
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: plex-whisper
+spec:
+  devices:
+    requests:
+      - name: gpu
+        exactly:
+          deviceClassName: gpu.intel.com
+          selectors:
+            - cel:
+                expression: device.attributes["gpu.intel.com"].pciId == "0x4690"

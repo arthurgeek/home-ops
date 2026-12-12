@@ -4,5 +4,5 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
-  - ./resourceclaimtemplate.yaml
+  - ./resourceclaim.yaml
   - ./route.yaml

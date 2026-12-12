@@ -1,0 +1,85 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wyoming-whisper
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wyoming-whisper
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wyoming-whisper
+    spec:
+      priorityClassName: media-normal
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
+      automountServiceAccountToken: false
+      resourceClaims:
+        - name: gpu
+          resourceClaimName: plex-whisper
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: app
+          configMap:
+            name: wyoming-whisper
+      initContainers:
+        - name: prepare
+          image: &runtime openvino/ubuntu24_runtime@sha256:10c6bdf111559f1022c50e1cce245e33cda9364433fdddfdb1d7f971425a71b0
+          command: ["/bin/bash", "/app/prepare.sh"]
+          env: &env
+            - name: HOME
+              value: /tmp
+          securityContext: &secure
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts: &mounts
+            - name: data
+              mountPath: /data
+            - name: app
+              mountPath: /app
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+      containers:
+        - name: whisper
+          image: *runtime
+          command: ["/bin/bash", "-ec"]
+          args:
+            - "export PYTHONPATH=/data/libs:$PYTHONPATH; exec python3 -u /app/server.py"
+          env: *env
+          securityContext: *secure
+          volumeMounts: *mounts
+          ports:
+            - name: wyoming
+              containerPort: 10300
+          readinessProbe:
+            tcpSocket:
+              port: wyoming
+            periodSeconds: 5
+          resources:
+            claims:
+              - name: gpu
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "3"
+              memory: 4Gi

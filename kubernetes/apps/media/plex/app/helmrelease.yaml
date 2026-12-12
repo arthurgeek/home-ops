@@ -62,7 +62,7 @@ spec:
       priorityClassName: media-high
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: plex
+          resourceClaimName: plex-whisper
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
