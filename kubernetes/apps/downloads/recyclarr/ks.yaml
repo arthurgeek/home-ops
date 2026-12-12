@@ -2,14 +2,42 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: recyclarr
+  name: recyclarr-key
 spec:
   dependsOn:
+    - name: onepassword-store
+      namespace: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/downloads/recyclarr/secret
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: downloads
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: recyclarr
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: sonarr
     - name: radarr
+    - name: recyclarr-key
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
   interval: 1h
   path: ./kubernetes/apps/downloads/recyclarr/app
   postBuild:
+    substitute:
+      APP: recyclarr
+      KOPIUR_CLAIM: recyclarr-state
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
