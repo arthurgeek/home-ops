@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import openvino as ov
 import openvino_genai as gen
+import webrtcvad
 from wyoming.asr import Transcript, Transcribe
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
 from wyoming.error import Error
@@ -21,6 +22,31 @@ INFO = Info(asr=[AsrProgram(
                      description="Whisper Small INT8", version="5b831719", languages=["pt", "pt-BR"])],
 )])
 MAX_BYTES = 30 * 16000 * 2
+
+
+# Balance AC vocabulary with other requests and an explicit room.
+INITIAL_PROMPT = (
+    "Que horas são? Liga a luz. Desliga a televisão. Liga o ar da sala. "
+    "Desliga o ar-condicionado. Sem vento. WindFree. Oscilação. "
+    "Modo silencioso. Temperatura do quarto. Suíte e escritório."
+)
+
+
+def has_speech(audio):
+    # Each request starts with fresh VAD state. Avoid priming Whisper with
+    # commands for silence, short transients, or steady background noise.
+    vad = webrtcvad.Vad(2)
+    frame_bytes = 640  # 20 ms of 16 kHz PCM16
+    levels = []
+    for offset in range(0, len(audio) - frame_bytes + 1, frame_bytes):
+        frame = audio[offset:offset + frame_bytes]
+        if vad.is_speech(frame, 16000):
+            samples = np.frombuffer(frame, dtype="<i2").astype("float32")
+            levels.append(np.dot(samples, samples))
+    if len(levels) < 10:
+        return False
+    low, high = np.percentile(levels, (10, 90))
+    return high > 2 * low
 
 
 class Handler(AsyncEventHandler):
@@ -63,9 +89,11 @@ def main():
     pipeline = gen.WhisperPipeline(os.getenv("MODEL_DIR", "/data/model"), "GPU")
 
     def transcribe(audio):
+        if not has_speech(audio):
+            return ""
         samples = np.frombuffer(audio, dtype="<i2").astype("float32") / 32768
         return str(pipeline.generate(samples, language="<|pt|>", task="transcribe",
-                                     max_new_tokens=112)).strip()
+                                     initial_prompt=INITIAL_PROMPT, max_new_tokens=112)).strip()
 
     # Only one inference may use the pipeline at a time. Keep discovery responsive.
     with ThreadPoolExecutor(max_workers=1) as worker:
