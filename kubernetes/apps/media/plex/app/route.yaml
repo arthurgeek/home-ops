@@ -13,7 +13,7 @@ metadata:
 spec:
   hostnames: ["plex.${SECRET_DOMAIN}"]
   parentRefs:
-    - name: envoy-internal
+    - name: envoy-plex
       namespace: network
       sectionName: https
   rules:
