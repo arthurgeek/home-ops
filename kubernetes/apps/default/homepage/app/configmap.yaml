@@ -58,7 +58,7 @@ data:
             icon: plex.png
             href: https://plex.${SECRET_DOMAIN}
             description: Plex Media Server
-            siteMonitor: http://plex.network.svc.cluster.local:32400/identity
+            siteMonitor: http://plex.media.svc.cluster.local:32400/identity
             statusStyle: basic
     - Downloads: []
     - Observability: []
