@@ -37,6 +37,10 @@ spec:
         global:
           osd_class_update_on_start: "false"
           device_failure_prediction_mode: local
+        mon:
+          # MONs share the Talos system SSD with etcd. Let RocksDB compact
+          # normally without forcing a compaction on every state trim.
+          mon_compact_on_trim: "false"
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
       crashCollector:
