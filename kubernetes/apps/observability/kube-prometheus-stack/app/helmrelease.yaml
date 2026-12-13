@@ -106,6 +106,36 @@ spec:
                 expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
                 labels:
                   severity: critical
+      etcd-stalls:
+        groups:
+          - name: etcd-stalls
+            rules:
+              # The default p99 alerts miss rare stalls. Keep the histogram
+              # boundaries exact and round the extrapolated event counts.
+              - alert: EtcdWALFsyncStall
+                expr: |
+                  round(
+                    increase(etcd_disk_wal_fsync_duration_seconds_bucket{job="kube-etcd",le="+Inf"}[10m])
+                    - ignoring (le)
+                    increase(etcd_disk_wal_fsync_duration_seconds_bucket{job="kube-etcd",le="1.024"}[10m])
+                  ) >= 3
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Repeated etcd disk stalls on {{ $labels.pod }}"
+                  description: "About {{ $value }} etcd WAL syncs on {{ $labels.pod }} exceeded 1.024 seconds in 10 minutes. Check system disk latency and Ceph monitor writes."
+              - alert: EtcdWALFsyncStall
+                expr: |
+                  round(
+                    increase(etcd_disk_wal_fsync_duration_seconds_bucket{job="kube-etcd",le="+Inf"}[10m])
+                    - ignoring (le)
+                    increase(etcd_disk_wal_fsync_duration_seconds_bucket{job="kube-etcd",le="2.048"}[10m])
+                  ) >= 1
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Severe etcd disk stall on {{ $labels.pod }}"
+                  description: "An etcd WAL sync on {{ $labels.pod }} exceeded 2.048 seconds in the last 10 minutes. Check etcd quorum, leader changes and API server readiness."
       oom-rules:
         groups:
           - name: oom
