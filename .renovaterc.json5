@@ -45,6 +45,14 @@
   ],
   packageRules: [
     {
+      description: "Review Pocket ID and operator major upgrades together for compatibility",
+      matchPackageNames: ["ghcr.io/pocket-id/pocket-id", "ghcr.io/aclerici38/charts/pocket-id-operator"],
+      matchUpdateTypes: ["major"],
+      groupName: "Pocket ID",
+      automerge: false,
+      dependencyDashboardApproval: true,
+    },
+    {
       description: "Review Ceph CSI compatibility with Rook before minor and major upgrades",
       matchPackageNames: ["quay.io/cephcsi/cephcsi"],
       matchUpdateTypes: ["minor", "major"],
