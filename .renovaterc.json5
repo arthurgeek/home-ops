@@ -17,6 +17,15 @@
   gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
   customManagers: [
     {
+      description: "Track Rook's cephcsi key, which helm-values skips because it does not end in image",
+      customType: "regex",
+      managerFilePatterns: ["/^kubernetes/apps/rook-ceph/rook-ceph/app/helmrelease\\.yaml$/"],
+      matchStrings: [
+        "cephcsi:\\s+repository:\\s+(?<depName>quay\\.io/cephcsi/cephcsi)\\s+tag:\\s+(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
       description: "Pin flake.nix inputs to commit SHAs; track release tag or branch via the trailing comment",
       customType: "regex",
       managerFilePatterns: ["/(^|/)flake\\.nix$/"],
