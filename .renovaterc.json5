@@ -36,6 +36,13 @@
   ],
   packageRules: [
     {
+      description: "Review Ceph CSI compatibility with Rook before minor and major upgrades",
+      matchPackageNames: ["quay.io/cephcsi/cephcsi"],
+      matchUpdateTypes: ["minor", "major"],
+      automerge: false,
+      dependencyDashboardApproval: true,
+    },
+    {
       description: "GitHub Actions Group",
       matchManagers: ["github-actions"],
       groupName: "github-actions",
