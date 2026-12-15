@@ -18,6 +18,8 @@ spec:
       valuesKey: flux-metrics.yaml
   values:
     cleanPrometheusOperatorObjectNames: true
+    prometheusOperator:
+      kubeletEndpointSliceEnabled: true
     alertmanager:
       alertmanagerSpec:
         # Built from the Pushover credentials in 1Password.
