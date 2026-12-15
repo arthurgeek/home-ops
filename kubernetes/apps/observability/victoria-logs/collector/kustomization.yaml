@@ -4,3 +4,8 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+  - ./events.yaml
+configMapGenerator:
+  - name: kubernetes-events
+    files:
+      - config.yaml=events-config.yaml

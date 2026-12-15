@@ -1,0 +1,15 @@
+---
+logLevel: warn
+logFormat: json
+omitLookup: true
+# Replay the API's retained Events on restart. The age check ignores
+# series.lastObservedTime, so an active series can look years old.
+maxEventAgeSeconds: 2147483647
+route:
+  routes:
+    - match:
+        - receiver: victoria-logs
+receivers:
+  - name: victoria-logs
+    # The existing node collectors parse JSON and buffer it for VictoriaLogs.
+    stdout: {}
