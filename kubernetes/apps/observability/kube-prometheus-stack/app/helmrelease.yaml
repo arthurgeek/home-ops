@@ -63,6 +63,7 @@ spec:
               namespace: network
               sectionName: https
       prometheusSpec:
+        serviceDiscoveryRole: EndpointSlice
         externalUrl: https://prometheus.${SECRET_DOMAIN}
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
