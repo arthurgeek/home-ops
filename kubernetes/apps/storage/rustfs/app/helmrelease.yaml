@@ -104,6 +104,8 @@ spec:
               - identifier: app
                 port: *s3
     persistence:
+      tmp:
+        type: emptyDir
       data:
         existingClaim: *app
         globalMounts:
