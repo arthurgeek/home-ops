@@ -19,6 +19,7 @@ spec:
   values:
     cleanPrometheusOperatorObjectNames: true
     prometheusOperator:
+      kubeletEndpointsEnabled: false
       kubeletEndpointSliceEnabled: true
     alertmanager:
       alertmanagerSpec:
