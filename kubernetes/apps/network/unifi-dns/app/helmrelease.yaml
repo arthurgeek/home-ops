@@ -41,6 +41,8 @@ spec:
     # `service` publishes internal/external.<domain> for the gateways'
     # LoadBalancers; routes then CNAME to those, so LAN traffic stays local.
     sources: ["gateway-httproute", "service"]
+    # Dual-gateway hosts publish only their internal route on the LAN.
+    labelFilter: "unifi-dns!=exclude"
     txtPrefix: k8s.
     txtOwnerId: default
     domainFilters: ["${SECRET_DOMAIN}"]
