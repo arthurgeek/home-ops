@@ -44,6 +44,8 @@ spec:
           storage: 1Gi
   deployment:
     spec:
+      # The Grafana scale subresource requires an explicit replica count.
+      replicas: 1
       template:
         spec:
           securityContext:
