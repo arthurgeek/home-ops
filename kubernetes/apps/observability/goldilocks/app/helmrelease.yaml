@@ -22,7 +22,7 @@ spec:
         # Goldilocks lists each parent kind to resolve the top-level owner.
         extraRules:
           - apiGroups: ["kopiur.home-operations.com"]
-            resources: ["snapshots", "snapshotschedules"]
+            resources: ["restores", "snapshots", "snapshotschedules"]
             verbs: ["list"]
           - apiGroups: ["pocketid.internal"]
             resources: ["pocketidinstances"]
@@ -51,7 +51,7 @@ spec:
         exclude-namespaces: kopiur-system
         # Skip owners without scale support. Alertmanager shares its name
         # with Prometheus, so its chart creates a separate advisory VPA.
-        ignore-controller-kind: Alertmanager,AutoscalingListener,CephCluster,CephFilesystem,Driver,Gateway,PocketIDInstance,SnapshotSchedule
+        ignore-controller-kind: Alertmanager,AutoscalingListener,CephCluster,CephFilesystem,Driver,Gateway,PocketIDInstance,Restore,SnapshotSchedule
       resources:
         requests:
           cpu: 10m
