@@ -9,4 +9,4 @@ spec:
     matchLabels:
       dashboards: grafana
   folder: Downloads
-  url: https://raw.githubusercontent.com/zariel/brrpolice/main/dashboards/grafana/brrpolice-overview.json
+  url: https://raw.githubusercontent.com/zariel/brrpolice/v0.16.7/charts/brrpolice/dashboards/brrpolice-overview.json
