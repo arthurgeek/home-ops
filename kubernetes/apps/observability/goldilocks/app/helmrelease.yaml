@@ -49,9 +49,9 @@ spec:
         on-by-default: true
         # The owner lookup for maintenance jobs assumes a namespaced ClusterRepository.
         exclude-namespaces: kopiur-system
-        # These owners have no scale subresource. A SnapshotSchedule would
-        # also overwrite the VPA for the workload sharing its name.
-        ignore-controller-kind: AutoscalingListener,CephCluster,CephFilesystem,Driver,Gateway,PocketIDInstance,SnapshotSchedule
+        # Skip owners without scale support. Alertmanager shares its name
+        # with Prometheus, so its chart creates a separate advisory VPA.
+        ignore-controller-kind: Alertmanager,AutoscalingListener,CephCluster,CephFilesystem,Driver,Gateway,PocketIDInstance,SnapshotSchedule
       resources:
         requests:
           cpu: 10m

@@ -22,6 +22,10 @@ spec:
       kubeletEndpointsEnabled: false
       kubeletEndpointSliceEnabled: true
     alertmanager:
+      verticalPodAutoscaler:
+        enabled: true
+        updatePolicy:
+          updateMode: "Off"
       alertmanagerSpec:
         # Built from the Pushover credentials in 1Password.
         configSecret: alertmanager-secret
