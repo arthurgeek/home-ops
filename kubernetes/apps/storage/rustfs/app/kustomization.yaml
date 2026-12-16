@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - ./backendtrafficpolicy.yaml
   - ./externalsecret.yaml
-  - ./helmrelease.yaml
-  - ./ocirepository.yaml
+  - ./routes.yaml
+  - ./service.yaml
   - ./pocketid.yaml
-  - ./pv.yaml
