@@ -18,6 +18,15 @@ spec:
     crds: CreateReplace
   values:
     controller:
+      rbac:
+        # Follow pod owners through Kopiur jobs and the Pocket ID operator.
+        extraRules:
+          - apiGroups: ["kopiur.home-operations.com"]
+            resources: ["clusterrepositories", "maintenances", "snapshots", "snapshotschedules"]
+            verbs: ["get", "list", "watch"]
+          - apiGroups: ["pocketid.internal"]
+            resources: ["pocketidinstances"]
+            verbs: ["get", "list", "watch"]
       flags:
         on-by-default: true
       resources:
