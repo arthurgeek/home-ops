@@ -22,6 +22,11 @@ spec:
             args: ["/data"]
             env:
               RUSTFS_ADDRESS: ":9000"
+              # TrueNAS metadata walks exceeded the dynamic capacity timeout
+              # and the independent 30-minute bucket sweep deadline.
+              RUSTFS_CAPACITY_STAT_TIMEOUT: "20"
+              RUSTFS_CAPACITY_MAX_TIMEOUT: "90"
+              RUSTFS_SCANNER_CYCLE_MAX_DURATION_SECS: "7200"
               RUSTFS_CONSOLE_ADDRESS: ":9001"
               RUSTFS_CONSOLE_ENABLE: "true"
               RUSTFS_BROWSER_REDIRECT_URL: https://rustfs.${SECRET_DOMAIN}
