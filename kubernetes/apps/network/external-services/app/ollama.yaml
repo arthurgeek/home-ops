@@ -1,0 +1,41 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+spec:
+  ports:
+    - name: http
+      port: 30068
+      targetPort: 30068
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: ollama
+  labels:
+    kubernetes.io/service-name: ollama
+addressType: IPv4
+endpoints:
+  - addresses: ["10.10.5.10"] # TrueNAS
+    conditions:
+      ready: true
+ports:
+  - name: http
+    port: 30068
+    protocol: TCP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ollama
+spec:
+  hostnames: ["ollama.${SECRET_DOMAIN}"]
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: ollama
+          port: 30068

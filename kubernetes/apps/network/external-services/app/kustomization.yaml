@@ -5,4 +5,5 @@ resources:
   - ./home-assistant.yaml
   - ./music-assistant.yaml
   - ./music-assistant-stream.yaml
+  - ./ollama.yaml
   - ./truenas.yaml
