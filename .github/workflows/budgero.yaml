@@ -27,7 +27,7 @@ jobs:
       packages: write
     env:
       # arthurgeek/budgero, feat/pluggy-passport-bank-sync
-      BUDGERO_REVISION: 7a45b0bac7f727c622fd0e6071040272993b8eb2
+      BUDGERO_REVISION: 0e61611c5879dfab9b004ecb304cb57f6e4a00c2
     steps:
       - name: Checkout Budgero
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
