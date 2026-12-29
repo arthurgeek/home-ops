@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/arthurgeek/budgero
-              tag: sha-7a45b0bac7f727c622fd0e6071040272993b8eb2@sha256:8878f6b41387220d6a7abf58d0c498caca823be6ce74a9be26c047257c41c2e2
+              tag: sha-0e61611c5879dfab9b004ecb304cb57f6e4a00c2@sha256:f2d77350c409b23fbb91c5f92d05e3e310b81bf49b007db1f2544f53262ba52c
             env:
               PORT: &port 3001
               TZ: America/Sao_Paulo
