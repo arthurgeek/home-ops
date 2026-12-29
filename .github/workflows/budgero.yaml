@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Budgero Image"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/budgero.yaml
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build and push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # arthurgeek/budgero, feat/pluggy-passport-bank-sync
+      BUDGERO_REVISION: 2dcacd4268d959a0efcc64ce4419e26dcfd533d0
+    steps:
+      - name: Checkout Budgero
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: arthurgeek/budgero
+          ref: ${{ env.BUDGERO_REVISION }}
+          persist-credentials: false
+
+      - name: Set Up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log In To GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build And Push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: selfhost.Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: APP_BUILD_SHA=${{ env.BUDGERO_REVISION }}
+          tags: ghcr.io/${{ github.repository_owner }}/budgero:sha-${{ env.BUDGERO_REVISION }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.BUDGERO_REVISION }}
+            org.opencontainers.image.description=Budgero self-hosted with Pluggy Passport from arthurgeek/budgero
