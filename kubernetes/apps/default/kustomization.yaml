@@ -13,3 +13,4 @@ resources:
   - ./homepage/ks.yaml
   - ./echo/ks.yaml
   - ./atuin/ks.yaml
+  - ./budgero/ks.yaml
