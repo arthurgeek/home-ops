@@ -1,0 +1,31 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: open-webui-users
+spec:
+  name: open-webui-users
+  friendlyName: Open WebUI Users
+  users:
+    userRefs:
+      - name: owner
+        namespace: security
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: open-webui
+spec:
+  name: Open WebUI
+  clientID: open-webui
+  clientSecretRef:
+    name: open-webui-secret
+    key: OAUTH_CLIENT_SECRET
+  callbackUrls:
+    - https://chat.${SECRET_DOMAIN}/oauth/oidc/login/callback
+  launchUrl: https://chat.${SECRET_DOMAIN}
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: open-webui-users
+  secret:
+    enabled: false

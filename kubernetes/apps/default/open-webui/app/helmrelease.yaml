@@ -1,0 +1,114 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app open-webui
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: open-webui
+  interval: 1h
+  values:
+    controllers:
+      *app :
+        # SQLite and the upload directory share a single writable volume.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/open-webui/open-webui
+              tag: v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
+            envFrom:
+              - secretRef:
+                  name: open-webui-secret
+            env:
+              PORT: &port 8080
+              TZ: America/Sao_Paulo
+              HOME: /tmp
+              # Open WebUI copies the bundled frontend assets here at startup.
+              STATIC_DIR: /tmp/static
+              WEBUI_URL: &url "https://chat.${SECRET_DOMAIN}"
+              CORS_ALLOW_ORIGIN: *url
+              WEBUI_SESSION_COOKIE_SECURE: "true"
+              ENABLE_LOGIN_FORM: "false"
+              ENABLE_SIGNUP: "false"
+              ENABLE_OAUTH_SIGNUP: "true"
+              OAUTH_AUTO_REDIRECT: "true"
+              OAUTH_PROVIDER_NAME: Pocket ID
+              OAUTH_CLIENT_ID: *app
+              OAUTH_CODE_CHALLENGE_METHOD: S256
+              OPENID_PROVIDER_URL: "https://id.${SECRET_DOMAIN}/.well-known/openid-configuration"
+              OPENID_REDIRECT_URI: "https://chat.${SECRET_DOMAIN}/oauth/oidc/login/callback"
+              OLLAMA_BASE_URL: http://ollama.network.svc.cluster.local:30068
+              ENABLE_OPENAI_API: "false"
+              ENABLE_COMMUNITY_SHARING: "false"
+              ENABLE_RUNTIMES: "false"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: &ready
+                    path: /ready
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *ready
+                  failureThreshold: 30
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                memory: 3Gi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames: ["chat.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+    persistence:
+      data:
+        existingClaim: *app
+        globalMounts:
+          - path: /app/backend/data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
