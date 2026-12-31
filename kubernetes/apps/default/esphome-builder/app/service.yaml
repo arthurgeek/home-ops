@@ -1,0 +1,33 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: esphome-builder
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: esphome-builder
+  ports:
+    - name: peer
+      port: 6055
+---
+# Each receiver has its own identity. For each additional replica, reserve
+# another IP in the Cilium pool and copy this Service with the new ordinal
+# in both the name and pod selector. Pair each address separately.
+apiVersion: v1
+kind: Service
+metadata:
+  name: esphome-builder-0
+  annotations:
+    lbipam.cilium.io/ips: 10.10.5.234
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  loadBalancerSourceRanges:
+    - 10.10.4.10/32
+  selector:
+    statefulset.kubernetes.io/pod-name: esphome-builder-0
+  ports:
+    - name: peer
+      port: 6055
+      targetPort: peer

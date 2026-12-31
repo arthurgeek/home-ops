@@ -15,3 +15,4 @@ resources:
   - ./atuin/ks.yaml
   - ./budgero/ks.yaml
   - ./open-webui/ks.yaml
+  - ./esphome-builder/ks.yaml
