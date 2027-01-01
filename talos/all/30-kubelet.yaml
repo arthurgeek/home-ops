@@ -4,7 +4,8 @@ config:
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
   imageMaximumGCAge: 168h
-  maxParallelImagePulls: 3
+  # Image extraction and etcd share the system SSD during node drains.
+  maxParallelImagePulls: 1
   serializeImagePulls: false
   shutdownGracePeriod: 90s
   shutdownGracePeriodCriticalPods: 60s
