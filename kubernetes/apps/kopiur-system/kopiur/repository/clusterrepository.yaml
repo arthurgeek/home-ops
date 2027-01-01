@@ -17,6 +17,9 @@ spec:
       region: us-east-1
       tls:
         disableTls: true
+  # OpenEBS backup caches share the system SSD with etcd on each node.
+  concurrency:
+    maxConcurrentJobs: 2
   encryption:
     passwordSecretRef:
       name: kopiur-repository-secret
