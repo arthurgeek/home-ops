@@ -29,11 +29,16 @@ spec:
           app.kubernetes.io/name: flux
       kustomize:
         patches:
-          - # Increase the number of workers
+          - # Set the worker count for Helm and source reconciliation
             patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --concurrent=10
+            target:
+              kind: Deployment
+              name: (helm-controller|source-controller)
+          - # Retry dependencies promptly on all three controllers
+            patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: --requeue-dependency=5s
@@ -57,11 +62,11 @@ spec:
             target:
               kind: Deployment
               name: (kustomize-controller|helm-controller|source-controller)
-          - # Enable in-memory kustomize builds
+          - # Limit concurrent status writes to etcd and build Kustomizations in memory
             patch: |
               - op: add
                 path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=20
+                value: --concurrent=8
               - op: replace
                 path: /spec/template/spec/volumes/0
                 value:
