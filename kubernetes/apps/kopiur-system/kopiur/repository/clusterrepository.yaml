@@ -35,10 +35,9 @@ spec:
         jitter: 1h
   moverDefaults:
     cache:
-      # Kopia's own budgets (5000 MiB each) exceed the cache volumes, so the
-      # sweeper would never run; the metadata budget applies twice.
-      contentCacheSizeMb: 512
-      metadataCacheSizeMb: 512
+      # Limit cache I/O on the system SSD. The metadata budget applies twice.
+      contentCacheSizeMb: 128
+      metadataCacheSizeMb: 128
   parameters:
     epoch:
       minDuration: 1h
