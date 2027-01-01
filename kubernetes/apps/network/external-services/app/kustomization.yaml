@@ -7,4 +7,5 @@ resources:
   - ./music-assistant.yaml
   - ./music-assistant-stream.yaml
   - ./ollama.yaml
+  - ./scrutiny.yaml
   - ./truenas.yaml
