@@ -40,9 +40,8 @@ spec:
                 cpu: 10m
                 memory: 768Mi
               limits:
-                # Each concurrent challenge runs its own Chrome tab; 1Gi was
-                # OOM-killed during an indexer sync.
-                memory: 768Mi
+                # Leave room for concurrent Chrome tabs and the 256Mi tmpfs.
+                memory: 1536Mi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -57,3 +56,5 @@ spec:
     persistence:
       tmp:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 256Mi

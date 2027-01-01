@@ -69,7 +69,7 @@ spec:
                 cpu: 25m
                 memory: 384Mi
               limits:
-                memory: 1Gi
+                memory: 1152Mi
       node:
         replicas: 1
         annotations:
@@ -136,7 +136,7 @@ spec:
               limits:
                 # Transcodes burst well past the idle footprint; sized to the
                 # VPA upper bound rather than twice the request.
-                memory: 2Gi
+                memory: 2176Mi
     service:
       server:
         controller: server
@@ -183,6 +183,8 @@ spec:
               - path: /media/Media
       logs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 128Mi
         advancedMounts:
           server:
             app:
