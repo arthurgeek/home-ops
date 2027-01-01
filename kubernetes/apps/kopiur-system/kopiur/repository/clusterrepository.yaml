@@ -20,6 +20,8 @@ spec:
   # OpenEBS backup caches share the system SSD with etcd on each node.
   concurrency:
     maxConcurrentJobs: 2
+    # A single delete worker can reuse a dedicated RWO index cache.
+    maxConcurrentDeleteJobs: 1
   encryption:
     passwordSecretRef:
       name: kopiur-repository-secret
@@ -35,9 +37,21 @@ spec:
         jitter: 1h
   moverDefaults:
     cache:
-      # Limit cache I/O on the system SSD. The metadata budget applies twice.
+      # Keep the deletion index warm on Ceph. Backup policies explicitly
+      # select their own existing OpenEBS claims.
+      mode: Persistent
+      capacity: 2Gi
+      storageClassName: ceph-block
+      # The metadata budget applies twice.
       contentCacheSizeMb: 128
       metadataCacheSizeMb: 128
+    # Per mover, including restores. Compare job duration and WAL stalls
+    # before raising these limits or removing them for bulk recovery.
+    throttle:
+      downloadBytesPerSecond: 16777216
+      uploadBytesPerSecond: 16777216
+      readOpsPerSecond: 64
+      writeOpsPerSecond: 32
   parameters:
     epoch:
       minDuration: 1h
