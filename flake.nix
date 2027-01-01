@@ -6,7 +6,7 @@
   # Renovate follows, and .github/workflows/renovate-lock.yaml re-locks.
   inputs = {
     # renovate: datasource=git-refs depName=https://github.com/NixOS/nixpkgs
-    nixpkgs.url = "github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884"; # nixos-unstable
+    nixpkgs.url = "github:NixOS/nixpkgs/11059ad89cac3bcc4be50a035eeceb52e0545eec"; # nixos-unstable
   };
 
   outputs =
