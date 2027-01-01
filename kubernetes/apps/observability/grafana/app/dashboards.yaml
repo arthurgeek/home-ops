@@ -183,3 +183,16 @@ spec:
   configMapRef:
     name: dashboard-wan
     key: wan.json
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: truenas-temperatures
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  folder: Nodes
+  configMapRef:
+    name: dashboard-truenas-temperatures
+    key: truenas-temperatures.json

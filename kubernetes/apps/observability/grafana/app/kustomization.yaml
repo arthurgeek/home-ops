@@ -12,6 +12,9 @@ configMapGenerator:
   - name: dashboard-wan
     files:
       - wan.json=./dashboards/wan.json
+  - name: dashboard-truenas-temperatures
+    files:
+      - truenas-temperatures.json=./dashboards/truenas-temperatures.json
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
