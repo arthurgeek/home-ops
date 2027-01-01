@@ -23,9 +23,9 @@ spec:
         memory: 256Mi
     deschedulerPolicyAPIVersion: descheduler/v1alpha2
     deschedulerPolicy:
-      # A few pods per pass, so rebalancing is gradual.
-      maxNoOfPodsToEvictPerNode: 2
-      maxNoOfPodsToEvictTotal: 4
+      # Avoid concurrent cache rebuilds on a single source node.
+      maxNoOfPodsToEvictPerNode: 1
+      maxNoOfPodsToEvictTotal: 2
       metricsProviders:
         - source: KubernetesMetrics
       profiles:
@@ -36,7 +36,6 @@ spec:
                 podProtections:
                   defaultDisabled:
                     - FailedBarePods
-                    - PodsWithLocalStorage
             - name: LowNodeUtilization
               args:
                 metricsUtilization:
@@ -54,18 +53,14 @@ spec:
                     - kube-system
                     - network
                     - rook-ceph
-                # Nodes under all of these are underused; pods move off
-                # nodes above any of the targets. The targets are low and
-                # the pod allowance is wide, so CPU and memory decide: the
-                # larger node already runs many small pods but has most of
-                # the headroom.
+                # Leave a wider gap so short CPU bursts don't trigger moves.
                 thresholds:
                   cpu: 20
                   memory: 30
                   pods: 60
                 targetThresholds:
-                  cpu: 25
-                  memory: 40
+                  cpu: 40
+                  memory: 55
                   pods: 80
             - name: RemoveFailedPods
               args:
