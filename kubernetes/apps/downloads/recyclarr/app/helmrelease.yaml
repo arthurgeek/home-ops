@@ -40,6 +40,11 @@ spec:
     persistence:
       state:
         storageClass: ceph-block
+      # Keep downloaded resource repositories separate from backed-up state.
+      data:
+        enabled: true
+        storageClass: ceph-block
+        size: 1Gi
     serviceMonitor:
       enabled: true
     resources:
