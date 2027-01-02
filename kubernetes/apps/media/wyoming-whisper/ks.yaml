@@ -6,6 +6,8 @@ metadata:
 spec:
   dependsOn:
     - name: plex
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
     - name: cilium
       namespace: kube-system
   interval: 1h

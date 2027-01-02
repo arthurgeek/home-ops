@@ -26,12 +26,13 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       volumes:
         - name: data
-          emptyDir:
-            sizeLimit: 2Gi
+          persistentVolumeClaim:
+            claimName: wyoming-whisper-data
         - name: app
           configMap:
             name: wyoming-whisper
@@ -46,7 +47,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
-          volumeMounts: &mounts
+          volumeMounts:
             - name: data
               mountPath: /data
             - name: app
@@ -66,7 +67,13 @@ spec:
             - "export PYTHONPATH=/data/libs:$PYTHONPATH; exec python3 -u /app/server.py"
           env: *env
           securityContext: *secure
-          volumeMounts: *mounts
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+            - name: app
+              mountPath: /app
+              readOnly: true
           ports:
             - name: wyoming
               containerPort: 10300
