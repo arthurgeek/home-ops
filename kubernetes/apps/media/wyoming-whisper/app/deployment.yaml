@@ -18,9 +18,6 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: k8s-2
       automountServiceAccountToken: false
-      resourceClaims:
-        - name: gpu
-          resourceClaimName: plex-whisper
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -43,6 +40,10 @@ spec:
           env: &env
             - name: HOME
               value: /tmp
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+            - name: OMP_NUM_THREADS
+              value: "3"
           securityContext: &secure
             allowPrivilegeEscalation: false
             capabilities:
@@ -60,11 +61,11 @@ spec:
             limits:
               memory: 1Gi
       containers:
-        - name: whisper
+        - name: cohere
           image: *runtime
           command: ["/bin/bash", "-ec"]
           args:
-            - "export PYTHONPATH=/data/libs:$PYTHONPATH; exec python3 -u /app/server.py"
+            - "export PYTHONPATH=/data/cohere/libs:$PYTHONPATH; exec python3 -Bu /app/server.py"
           env: *env
           securityContext: *secure
           volumeMounts:
@@ -82,8 +83,6 @@ spec:
               port: wyoming
             periodSeconds: 5
           resources:
-            claims:
-              - name: gpu
             requests:
               cpu: 100m
               memory: 512Mi
